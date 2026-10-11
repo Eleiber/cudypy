@@ -200,9 +200,11 @@ wire/debug logging when handling tokens.
 
 ## Dashboard and development
 
-The Flask dashboard is an optional local example, outside the installed library.
-See [dashboard/README.md](dashboard/README.md). It is not a deployment-ready
-multi-user administration service.
+The optional [Cudy Monitor dashboard](dashboard/README.md) collects status and
+client rates in the background and stores history in SQLite. It provides
+time-range graphs, device history, router health, an event timeline and CSV
+exports. The FastAPI/React application runs locally and is separate from the
+installed library.
 
 Run offline tests from this directory:
 

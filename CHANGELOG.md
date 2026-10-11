@@ -2,8 +2,30 @@
 
 ## Unreleased
 
+- Keep dashboard router sessions in HttpOnly browser cookies, with optional
+  persistence, reconnection when the dashboard opens after a restart and a
+  control to forget the browser session.
+- Add device and event pagination in place, inspectable event context, selectable
+  Mbps/MB/s/MiB/s traffic units, precise uptime and estimated boot timestamps.
+  Expand Network details with router identity, resource counters, WAN readings,
+  mesh devices and selected radio/interface fields.
 - Preserve login failure causes with `authenticate(raise_errors=True)` and
   authenticated reads.
+- Verify dashboard credentials before saving and show distinct password,
+  token, discovery and connection errors.
+- Apply the selected palette to event timeline rows and hover states.
+- Replace the dashboard with a FastAPI/React monitor featuring background
+  collection, persistent SQLite history, device drill-down, WAN rates, router
+  health, event history, chart zoom, CSV exports and a synthetic demo mode.
+- Add persistent dark/light/system themes, network detail views, CPU history,
+  client access/counter details and confirmed router controls backed by existing
+  write helpers, with full demo access and simulated configuration changes.
+- Add Graphite, Midnight and Ember palettes, appearance previews, contextual
+  client panels and action shortcuts, linked navigation, keyboard-accessible
+  dialogs and dropdowns, and transitions that respect reduced motion.
+- Keep monitoring history indefinitely by default, with saved interval and
+  optional retention settings. Default to password login, simplify navigation
+  labels, enlarge text and update live readings independently of history queries.
 
 - Add full named-method `AsyncCudyRouter` support with native `aiohttp` I/O,
   concurrent reads and password/token authentication. Verify passive reads on

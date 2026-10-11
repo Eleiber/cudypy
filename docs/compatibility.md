@@ -21,7 +21,8 @@ below, not every configuration or firmware available for a model.
 | Password login over HTTP, automatic salt discovery and default transport | ✓ | ✓ |
 | Two coexisting API sessions with concurrent reads | ✓ | — |
 | Async password login, mDNS discovery and concurrent reads | — | ✓ |
-| Async session-token read | — | ✓ |
+| Async session-token read | ✓ | ✓ |
+| Dashboard collection and saved history after restart | ✓ | — |
 
 Both login modes include an authenticated status read. The two-session check
 used distinct tokens, sequential logins and two rounds of concurrent status reads
@@ -35,6 +36,12 @@ maintenance getters. Per-client Internet schedules and EasyMesh returned
 below. An async client using the password session's token completed a separate
 system-status read. Async writes and automatic reauthentication after expiry
 remain untested on hardware.
+
+The dashboard completed three status/WAN/client collection cycles on WR3000H
+V1.0 using an existing session token. Saved samples, device inventory and CSV
+queries remained available after reopening its SQLite database. Consecutive WAN
+counters produced rates; counter direction and reset behavior remain subject
+to the field-semantic limits below.
 
 ## Read verification
 
@@ -94,9 +101,9 @@ to obtain different responses.
 
 | Scope | Status |
 | --- | --- |
-| Offline regression suite on Python 3.12 | ✓ Synthetic fixtures; unmocked HTTP blocked |
+| Offline regression suite on Python 3.12 and 3.13 | ✓ Synthetic fixtures; unmocked HTTP blocked |
 | Password login, discovery and system-info read on Python 3.13 | ✓ Both models over HTTP, default transport |
-| Full regression suite on Python versions other than 3.12 | — |
+| Full regression suite on Python versions other than 3.12 and 3.13 | — |
 | Response model conversion | ✓ Offline tests; not a separate hardware-validation pass |
 
 Error-handling validation on WR3000H V1.0: one incorrect-password attempt returned

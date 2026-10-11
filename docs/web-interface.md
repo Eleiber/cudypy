@@ -72,10 +72,14 @@ the panel is closed remain unverified. The newer fragment also invokes
 side effects are unknown. The source supports a potential short-term sample
 source, not a claim of durable per-device usage history.
 
-The companion dashboard offers tab-local client-rate exploration, search/sort,
-selection and polling controls. Graphs alone are not an advantage unique to it.
-Persistent background collection, multi-router timelines and period-based
-usage rankings remain the more substantial prospective improvements.
+The companion dashboard stores collected samples in SQLite and continues
+collecting while browser tabs are closed. It adds historical device views,
+collection events, time-range graphs and CSV exports. The history comes from
+its own collector, independently of the stock panel's bandwidth endpoint.
+It also displays selected Ethernet/Wi-Fi/LAN/mesh/VPN observations and provides
+confirmed client, Wi-Fi and reboot controls backed by existing library helpers.
+Multi-router collection and period-based Internet usage accounting remain
+outside its current scope.
 
 ## Scope and remaining audit
 
@@ -103,4 +107,4 @@ and private network inventories are not distributed as fixtures.
 
 Recommended order: verify WAN/firewall/administration/IGMP configuration reads;
 then establish the web bandwidth/statistics contracts; then complete the
-remaining display-page inventory before redesigning the companion dashboard.
+remaining display-page inventory as library coverage expands.

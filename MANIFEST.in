@@ -13,7 +13,16 @@ include docs/web-interface.md
 include docs/models.md
 recursive-include examples *.py
 recursive-include dashboard *.py *.md *.txt *.html *.css *.js
-recursive-include dashboard/tests *.cjs
+recursive-include dashboard/frontend/src *.ts *.tsx *.css
+recursive-include dashboard/frontend/tests *.ts
+include dashboard/frontend/package.json dashboard/frontend/package-lock.json
+include dashboard/frontend/tsconfig.json dashboard/frontend/vite.config.ts
+include dashboard/frontend/index.html dashboard/frontend/playwright.config.ts
+include dashboard/frontend/.prettierrc.json
+prune dashboard/frontend/node_modules
+prune dashboard/frontend/dist
+prune dashboard/frontend/test-results
+prune dashboard/frontend/playwright-report
 recursive-include tests *.py
 recursive-include tools *.py
 

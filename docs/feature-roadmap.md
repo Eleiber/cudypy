@@ -27,8 +27,9 @@ RPC candidates and the remaining browser inventory separately.
 The additions cover client controls, useful configuration/status reads and an
 advanced Wi-Fi writer. They do not provide a complete firewall/NAT editor, all
 VPN-profile management, every WAN/LAN/DHCP write, firmware maintenance workflow,
-mesh enrollment/roaming, or every browser form. The dashboard remains read-only
-even where the Python library has a mutation method.
+mesh enrollment/roaming, or every browser form. The dashboard exposes the
+library's six existing write helpers through explicit review and confirmation,
+with synthetic demo behavior and offline tests. Hardware writes remain unverified.
 
 Mutation envelopes, positional arguments and known primitive fields follow
 the inspected APK callers and are tested offline. Typed models cover selected
@@ -39,7 +40,9 @@ guides for exact contracts, side effects and validation boundaries.
 
 ## Dashboard and async
 
-The [dashboard](../dashboard/README.md) adds session-local rate graphs, per-client
-selection, search/sort and controlled polling. It has no persistent history or
-full router-configuration UI. [AsyncCudyRouter](async.md) provides native
+The [dashboard](../dashboard/README.md) provides background collection, persistent
+SQLite history, per-client graphs, router health, events and CSV exports.
+It monitors one active router and retains separate histories when the connection
+changes. Multi-router collection, alerts and broader router configuration remain
+future work. [AsyncCudyRouter](async.md) provides native
 asyncio transport for the same named operations as the synchronous client.
