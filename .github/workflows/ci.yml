@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  library:
+    name: Python ${{ matrix.python }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.11', '3.12', '3.13', '3.14']
+        os: [ubuntu-latest]
+        include:
+          - python: '3.13'
+            os: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m ruff check cudypy tests tools --select E9,F63,F7,F82
+      - run: python -m pytest --ignore=tests/test_dashboard.py --cov-report=xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-${{ matrix.os }}-${{ matrix.python }}
+          path: coverage.xml
+
+  package:
+    name: Build and install distributions
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: pip
+      - run: python -m pip install build
+      - run: python -m build
+      - run: python tools/check_package.py dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distributions
+          path: dist/*
+
+  dashboard:
+    name: Dashboard / browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.18.0'
+          cache: npm
+          cache-dependency-path: dashboard/frontend/package-lock.json
+      - run: python -m pip install -e ".[dev]" -r dashboard/requirements-dev.txt
+      - run: python -m black --check --workers 1 dashboard/*.py tests/test_dashboard.py tools/check_package.py
+      - run: python -m ruff check dashboard tests/test_dashboard.py tools/check_package.py --select E,F --ignore E501,E402
+      - run: python -m pytest tests/test_dashboard.py -o addopts=
+      - run: npm ci
+        working-directory: dashboard/frontend
+      - run: npm run check
+        working-directory: dashboard/frontend
+      - run: npm run format:check
+        working-directory: dashboard/frontend
+      - run: npm run build
+        working-directory: dashboard/frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: dashboard/frontend
+      - run: npm run test:e2e
+        working-directory: dashboard/frontend
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dashboard-browser-report
+          path: |
+            dashboard/frontend/playwright-report/
+            dashboard/frontend/test-results/

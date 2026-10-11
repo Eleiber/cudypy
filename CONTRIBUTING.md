@@ -41,3 +41,15 @@ tests and manual tools are included in the source distribution, not the library
 wheel. Only intended project files should enter either archive.
 
 Review the staged diff before committing.
+
+## Continuous integration
+
+GitHub Actions runs the library suite on Python 3.10–3.14 on Linux and Python
+3.13 on Windows. A packaging job builds both distributions and checks fresh
+sync/async installations outside the source checkout. Coverage reports and
+distribution archives are attached to the workflow run.
+
+The dashboard job installs its backend dependencies explicitly, tests SQLite
+history and collection behavior, checks Python formatting/lint, builds the
+TypeScript frontend and runs desktop/mobile Playwright checks with demo data.
+See [dashboard development](dashboard/README.md#development) for local commands.

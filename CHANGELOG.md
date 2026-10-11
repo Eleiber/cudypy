@@ -14,6 +14,8 @@
 - Verify dashboard credentials before saving and show distinct password,
   token, discovery and connection errors.
 - Apply the selected palette to event timeline rows and hover states.
+- Add GitHub Actions checks for the Python version/platform matrix, installed
+  distributions, dashboard backend and desktop/mobile browser flows.
 - Replace the dashboard with a FastAPI/React monitor featuring background
   collection, persistent SQLite history, device drill-down, WAN rates, router
   health, event history, chart zoom, CSV exports and a synthetic demo mode.
