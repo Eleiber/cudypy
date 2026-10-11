@@ -55,17 +55,22 @@ Closing either client releases local resources and discards local credentials.
 
 ## Authentication and RPC transport
 
-### `authenticate(force=False) -> bool`
+### `authenticate(force=False, *, raise_errors=False) -> bool`
 
 Use an existing token or log in with the configured password. `force=True`
-requires a password and requests a fresh login. A failed login returns
-`False`; an authenticated read raises `CudyAuthError` if login fails.
+requires a password and requests a fresh login. By default, a failed login
+returns `False`. Set `raise_errors=True` to receive the cause of a failure.
+Authenticated reads preserve these errors automatically.
 
 **Parameters:** `force` requests a new password login instead of accepting the
-current token. **Returns:** `True` when a session is available, `False` when
-password login is rejected or login discovery fails. **Raises:**
-`CudyAuthError` if no password is configured; `CudyAPIError` if the client is
-closed.
+current token; `raise_errors` enables exceptions for failed password logins.
+**Returns:** `True` when a session is available, `False` on login failure when
+`raise_errors=False`. **Raises:** `CudyAuthError` if no password is configured;
+`CudyAPIError` if the client is closed. With `raise_errors=True`, rejected
+passwords raise `CudyAuthError`, salt discovery failures raise
+`CudyDiscoveryError`, and transport or malformed-response failures raise
+`CudyAPIError`. An existing token is accepted without validation until a read
+is made; `True` alone does not verify that the token is still valid.
 
 ### `call_api(method, params=None, retry_auth=True) -> dict`
 

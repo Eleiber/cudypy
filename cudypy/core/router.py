@@ -298,14 +298,15 @@ class CudyRouter:
         """Send an authentication RPC request."""
         return self._rpc_request(self.AUTH_PATH, method, params)
 
-    def authenticate(self, force: bool = False) -> bool:
+    def authenticate(self, force: bool = False, *, raise_errors: bool = False) -> bool:
         """Authenticate with the router.
 
         Args:
             force: If True, force re-authentication even if already authenticated
+            raise_errors: Raise the original login, discovery or transport error on failure
 
         Returns:
-            True if authentication succeeds, False otherwise
+            True if authentication succeeds, False on failure unless raise_errors is set
         """
         if self._closed:
             raise CudyAPIError("Router session is closed")
@@ -325,7 +326,7 @@ class CudyRouter:
             challenge = challenge_response.get("result")
 
             if not isinstance(challenge, str) or not challenge or not challenge.strip("0"):
-                raise CudyAuthError(
+                raise CudyAPIError(
                     "Router returned invalid challenge token. "
                     "This may indicate the router is busy or the API has changed."
                 )
@@ -337,7 +338,13 @@ class CudyRouter:
             # Login with calculated hash
             self.auth_token = None
             self.session.cookies.clear()
-            login_response = self._make_auth_request("login", ["admin", final_hash])
+            try:
+                login_response = self._make_auth_request("login", ["admin", final_hash])
+            except CudyAuthError as error:
+                raise CudyAuthError(
+                    "Password login rejected; check the router password and login salt",
+                    code=error.code,
+                ) from None
 
             # Try to get token from cookie or response body
             self.auth_token = (
@@ -348,8 +355,7 @@ class CudyRouter:
 
             if not isinstance(self.auth_token, str) or len(self.auth_token) < 10:
                 raise CudyAuthError(
-                    "No valid authentication token received. "
-                    "This usually means incorrect password or the router rejected the login."
+                    "Password login rejected; check the router password and login salt"
                 )
 
             logger.info("Authentication successful")
@@ -359,6 +365,8 @@ class CudyRouter:
             logger.error(f"Authentication failed: {e}")
             self.auth_token = None
             self.session.cookies.clear()
+            if raise_errors:
+                raise
             return False
 
     def _ensure_authenticated(self) -> None:
@@ -369,7 +377,7 @@ class CudyRouter:
         """
         if not self.auth_token:
             logger.info("No auth token, authenticating...")
-            if not self.authenticate():
+            if not self.authenticate(raise_errors=True):
                 raise CudyAuthError("Authentication required but failed")
 
     # Only source-confirmed reads may be replayed after authentication rejection.
@@ -444,7 +452,7 @@ class CudyRouter:
             self.auth_token = None
             self.session.cookies.clear()
             if retry_auth and self._password and method in self.READ_METHODS:
-                if self.authenticate():
+                if self.authenticate(raise_errors=True):
                     return self.call_api(method, params, retry_auth=False)
             raise CudyAuthError(
                 "Authentication rejected; supply a fresh token or password", code=error.code

@@ -65,7 +65,8 @@ def test_known_read_reauthenticates_at_most_once(reader, method):
         with patch.object(router, "_rpc_request", side_effect=CudyAuthError("expired")) as rpc:
             with patch.object(router, "authenticate") as authenticate:
 
-                def refresh():
+                def refresh(*, raise_errors=False):
+                    assert raise_errors
                     router.auth_token = "new"
                     return True
 

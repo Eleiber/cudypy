@@ -3,7 +3,7 @@
 import asyncio
 import hashlib
 import json
-from typing import Any, Callable, Dict, List, Optional, Type, TypeVar
+from typing import Any, Dict, List, Optional, Type, TypeVar
 from urllib.parse import urlparse
 
 from zeroconf import ServiceStateChange
@@ -204,33 +204,45 @@ class AsyncCudyRouter:
             raise CudyAPIError("Router RPC response is missing result")
         return data
 
-    async def _authenticate_locked(self) -> bool:
+    async def _authenticate_locked(self, *, raise_errors: bool = False) -> bool:
         try:
             await self._discover_salt()
             challenge = (await self._rpc_request(self.AUTH_PATH, "token"))["result"]
             if not isinstance(challenge, str) or not challenge or not challenge.strip("0"):
-                raise CudyAuthError("Router returned an invalid challenge token")
+                raise CudyAPIError("Router returned an invalid challenge token")
             first = hashlib.sha256(f"{self._password}{self.salt}".encode()).hexdigest()
             digest = hashlib.sha256(f"{first}{challenge}".encode()).hexdigest()
             self.auth_token = None
             session = await self._get_session()
             session.cookie_jar.clear()
-            result = (await self._rpc_request(self.AUTH_PATH, "login", ["admin", digest]))["result"]
+            try:
+                result = (await self._rpc_request(self.AUTH_PATH, "login", ["admin", digest]))[
+                    "result"
+                ]
+            except CudyAuthError as error:
+                raise CudyAuthError(
+                    "Password login rejected; check the router password and login salt",
+                    code=error.code,
+                ) from None
             token = session.cookie_jar.filter_cookies(self.base_url).get("sysauth")
             if token is None:
                 token = session.cookie_jar.filter_cookies(self.base_url).get("stok")
             self.auth_token = token.value if token is not None else result
             if not isinstance(self.auth_token, str) or len(self.auth_token) < 10:
-                raise CudyAuthError("No valid authentication token received")
+                raise CudyAuthError(
+                    "Password login rejected; check the router password and login salt"
+                )
             return True
         except (CudyAPIError, CudyDiscoveryError):
             self.auth_token = None
             if self._session is not None:
                 self._session.cookie_jar.clear()
+            if raise_errors:
+                raise
             return False
 
-    async def authenticate(self, force: bool = False) -> bool:
-        """Log in with a password; return False for a rejected login."""
+    async def authenticate(self, force: bool = False, *, raise_errors: bool = False) -> bool:
+        """Log in; return False on failure, or raise its cause with raise_errors=True."""
         if self._closed:
             raise CudyAPIError("Router session is closed")
         async with self._auth_lock:
@@ -238,7 +250,7 @@ class AsyncCudyRouter:
                 return True
             if not self._password:
                 raise CudyAuthError("A fresh token or password is required to authenticate")
-            return await self._authenticate_locked()
+            return await self._authenticate_locked(raise_errors=raise_errors)
 
     async def call_api(
         self, method: str, params: Optional[List[Any]] = None, retry_auth: bool = True
@@ -250,7 +262,7 @@ class AsyncCudyRouter:
             raise ValueError("method must be a nonempty string")
         if params is not None and not isinstance(params, list):
             raise TypeError("params must be a list or None")
-        if not self.auth_token and not await self.authenticate():
+        if not self.auth_token and not await self.authenticate(raise_errors=True):
             raise CudyAuthError("Authentication required but failed")
         token_used = self.auth_token
         try:
@@ -269,7 +281,7 @@ class AsyncCudyRouter:
                     self.auth_token = None
                     session = await self._get_session()
                     session.cookie_jar.clear()
-                    if not await self._authenticate_locked():
+                    if not await self._authenticate_locked(raise_errors=True):
                         raise CudyAuthError("Authentication required but failed") from None
             return await self._rpc_request(self.API_PATH, method, params, authenticated=True)
 

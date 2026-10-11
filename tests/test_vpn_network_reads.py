@@ -109,7 +109,9 @@ def test_empty_and_unknown_values():
         with patch.object(router, "call_api", return_value={"result": {}}):
             assert response_raw(router.get_vpn_profiles()) == {}
         with patch.object(router, "call_api", return_value={"result": {"connection_list": []}}):
-            assert response_raw(router.get_vpn_connection_page("wireguards")) == {"connection_list": []}
+            assert response_raw(router.get_vpn_connection_page("wireguards")) == {
+                "connection_list": []
+            }
 
 
 @pytest.mark.parametrize("reader,args,method,params,result", CASES)
@@ -123,7 +125,8 @@ def test_errors_and_bounded_replay(reader, args, method, params, result):
         with patch.object(router, "_rpc_request", side_effect=CudyAuthError("expired")) as rpc:
             with patch.object(router, "authenticate") as auth:
 
-                def refresh():
+                def refresh(*, raise_errors=False):
+                    assert raise_errors
                     router.auth_token = "new"
                     return True
 

@@ -89,7 +89,8 @@ def test_unsupported_and_bounded_auth_replay(reader, method, result):
         with patch.object(router, "_rpc_request", side_effect=CudyAuthError("expired")) as rpc:
             with patch.object(router, "authenticate") as auth:
 
-                def refresh():
+                def refresh(*, raise_errors=False):
+                    assert raise_errors
                     router.auth_token = "new"
                     return True
 

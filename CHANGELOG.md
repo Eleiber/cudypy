@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Preserve login failure causes with `authenticate(raise_errors=True)` and
+  authenticated reads.
+
 - Add full named-method `AsyncCudyRouter` support with native `aiohttp` I/O,
   concurrent reads and password/token authentication. Verify passive reads on
   WR3000 V2.0 and document async use as the primary example.
