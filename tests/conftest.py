@@ -1,7 +1,7 @@
 """Pytest configuration and shared fixtures for CudyPy tests."""
 
 import pytest
-from cudypy import Device, CudyRouter
+from cudypy import CudyRouter
 
 
 @pytest.fixture(autouse=True)
@@ -17,7 +17,7 @@ def no_network(monkeypatch):
     except ImportError:
         pass
     else:
-        monkeypatch.setattr("aiohttp.ClientSession._request", blocked)
+        monkeypatch.setattr(aiohttp.ClientSession, "_request", blocked)
 
 
 @pytest.fixture

@@ -35,3 +35,6 @@ instance/
 
 # Generated documentation
 docs/_build/
+
+# APK Source
+apk-source/

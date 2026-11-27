@@ -17,8 +17,7 @@ these are not the JSON payloads used by the app RPC client.
 GET does not automatically mean passive: the shared JavaScript also invokes
 logout and dismissal actions with GET. Auto-upgrade source contains a separate
 update-check POST and a follow-up display URL with an action-related parameter.
-Those actions were inspected as source, not invoked. No JavaScript was executed,
-forms submitted, diagnostics launched, uploads performed or configuration saved.
+Those routes are documented from static inspection only.
 
 ## Confirmed gaps and partial coverage
 
@@ -41,10 +40,9 @@ section can be fetched. Derived controls can differ from stored configuration.
 | `status/bandwidth`: timestamped per-interface counter samples | No web-bandwidth sample reader; existing traffic RPCs are different endpoints | Add an explicitly scoped web transport/read contract after resolving collection prerequisites |
 | `status/statistic`, referenced by WR3000 topology source | JSON object response observed, but no dedicated reader | Inspect its complete schema and determine overlap with existing RPCs |
 
-These are gaps in dedicated coverage, not proof that the firmware lacks a
-usable generic RPC. `call_api()` is an escape hatch, not a tested mapping for
-these web forms. In particular, do not derive a new `conf.get_all` selector
-solely from a rendered form's name and advertise it as verified.
+These are gaps in dedicated helper coverage, not proof that the firmware lacks a
+usable generic RPC. `call_api()` can invoke arbitrary RPCs, but web form names
+do not necessarily correspond to `conf.get_all` selectors.
 
 ## The stock panel already has graphs
 
@@ -100,11 +98,5 @@ forms, mesh management, detailed client pages and diagnostic/log tools. Earlier
 client/RPC checks do not replace a field-by-field audit of those pages. The
 newer tools page also links packet capture; no capture was started.
 
-This is a bounded source and response audit, not exhaustive browser parity or
-access to server-side Lua/backend implementation. Generic third-party scripts
-were inventoried but not audited in full. Source/response values, credentials
-and private network inventories are not distributed as fixtures.
-
-Recommended order: verify WAN/firewall/administration/IGMP configuration reads;
-then establish the web bandwidth/statistics contracts; then complete the
-remaining display-page inventory as library coverage expands.
+This summary reflects static inspection of rendered web pages and does not
+represent exhaustive browser parity or server-side Lua internals.

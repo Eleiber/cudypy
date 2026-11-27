@@ -1,7 +1,6 @@
 """Unit tests for the Device model."""
 
 import pytest
-from datetime import datetime, timedelta
 from cudypy import Device
 
 

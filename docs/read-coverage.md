@@ -61,9 +61,8 @@ dedicated, tested helper.
 | `system.upgrade_checkstatus` | `get_firmware_check_status` (explicit target) |
 | `apply_status` | `get_apply_status` |
 
-The additional configuration, client/Wi-Fi, IPTV, EasyMesh, multi-SSID and
-parental-control, VPN/network, ad-blocking, cellular and maintenance helpers have source-confirmed argument lists and
-offline tests. Selected helpers have now been checked on both router models.
+All implemented helpers above have offline test coverage, and a subset have been
+verified on both router models.
 See [read contracts](feature-reads.md) for types and sensitive-data handling, and the
 [compatibility guide](compatibility.md): unsupported RPCs remain explicit errors,
 not empty configuration. Unsupported on one firmware does not mean universally
@@ -71,10 +70,10 @@ unsupported.
 
 ## Missing helpers / candidates to verify
 
-Every method below lacks a dedicated helper. Listing one does **not** classify
-it as safe to invoke or automatically retry. Verify callers and result consumers
-before implementation, particularly operations that may trigger discovery,
-contact external services, generate credentials or mark messages as read.
+The RPC methods below do not have dedicated helpers yet. Several may have side
+effects (such as triggering discovery, contacting external services, generating
+credentials, or marking SMS messages as read) and require verification before
+wrapping.
 
 | Area | RPC candidates | Next verification |
 | --- | --- | --- |
@@ -92,11 +91,11 @@ which reads general settings through `conf.get_all`. Only category selection
 and the `clients` plus identifier form are wrapped; other argument forms need
 separate verification.
 
-`combo.call` needs separate treatment: a batch can contain mutations, so it must
-not be added wholesale to the read-retry allowlist. Login/token exchanges,
+`combo.call` needs separate treatment because a batch can contain mutations, so
+it is not in the automatic read-retry allowlist. Login/token exchanges,
 configuration setters, reboot/reset, upgrade/check/download initiation, scans,
-ping tests, enrollment, WPS and OAuth initialization are outside this passive-read
-batch even where they produce useful response data.
+ping tests, enrollment, WPS, and OAuth initialization are separate from passive
+read helpers even where they return response data.
 
 `system.zonename` was a review candidate, but the observed caller supplies a
 timezone name to set. It is not a passive getter and is excluded from read
@@ -112,6 +111,4 @@ The reviewed browser home, system-status and client pages load HTML fragments;
 they are not interchangeable with JSON app RPCs. Client details, rates and
 system/interface status have library representations, but no field-by-field
 parity claim is made for all rendered panels. Additional configuration/status
-pages need a separate inventory of routes, rendered fields and backing calls.
-Do not infer a missing RPC from a hidden UI panel, or invoke form actions merely
-to discover their output.
+pages still need a route and backing-call inventory.

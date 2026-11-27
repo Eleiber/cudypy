@@ -270,7 +270,7 @@ def test_records_are_detached_and_reserved_keys_remain_accessible():
     assert record["future-field"] == 0
     assert "synthetic-secret" not in repr(record)
     with pytest.raises(AttributeError):
-        record.missing
+        _ = record.missing
     with pytest.raises(KeyError):
         record["missing"]
     with pytest.raises(AttributeError):

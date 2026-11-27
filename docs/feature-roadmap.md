@@ -1,16 +1,12 @@
 # Feature coverage and limits
 
-The [model reference](models.md) covers every current getter with domain
-models, new record/page models and flexible firmware-specific structures. Full
-typed field coverage remains distinct from object-returning getter coverage.
+See the [model reference](models.md) for getter return types and the
+[read-method checklist](read-coverage.md) for RPC coverage.
 
-The library has grown beyond the initial transport refactor, but does not claim
-complete or majority coverage of every APK/panel operation.
-Read and write structures are derived from the app and web interface. Support
-is established per operation, not inferred from its name alone.
-
-The [read-method checklist](read-coverage.md) tracks dedicated helpers, missing
-RPC candidates and the remaining browser inventory separately.
+CudyPy covers core status reads, selected configuration reads, and a small set
+of client/Wi-Fi writes rather than complete router-panel parity. Request and
+response structures follow the Cudy app RPC and web interface; firmware support
+varies by model and version.
 
 | Area | Present | Work remaining |
 | --- | --- | --- |
@@ -19,13 +15,13 @@ RPC candidates and the remaining browser inventory separately.
 | Clients | Full list, filters, direct details, rate-limit and schedule reads; offline-tested controls; explicit unknown activity, elapsed seconds and native counters | Counter viewpoint/reset semantics and hardware write behavior remain explicitly unverified |
 | Wi-Fi | WDS/WPS status, schedule/configuration records, typed selected interface, advanced source-backed configuration writes | Hardware write compatibility intentionally unverified; firmware-specific setting constraints remain caller-managed |
 | Mesh/VPN | Structured topology/status/configuration and explicit client/connection page models with distinct capability handling | Detailed field schemas and node-specific mesh hardware compatibility remain unverified; no guessed node IDs or topology mutations |
-| Diagnostics/maintenance | Traffic read, inherited reboot method | Preserve the no-live-mutations rule; no scans/upgrades/reset probes |
+| Diagnostics/maintenance | Traffic read, firmware/apply status reads, reboot | Active scans, upgrades, ping tests, and factory resets are not wrapped |
 | Packaging/docs | Offline suite, installable package, expanded examples, protocol/live evidence and compatibility guide | See explicit compatibility limits in the compatibility guide |
 
 ## What is not full panel parity
 
-The additions cover client controls, useful configuration/status reads and an
-advanced Wi-Fi writer. They do not provide a complete firewall/NAT editor, all
+Current write helpers cover basic client controls, advanced Wi-Fi configuration,
+and reboot. They do not provide a complete firewall/NAT editor, all
 VPN-profile management, every WAN/LAN/DHCP write, firmware maintenance workflow,
 mesh enrollment/roaming, or every browser form. The dashboard exposes the
 library's six existing write helpers through explicit review and confirmation,

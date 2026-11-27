@@ -114,9 +114,8 @@ deep copies. Raw data and serial/MAC/IP attributes are excluded from model repr,
 but direct access and dataclass serialization can still expose private data.
 Do not log entire raw responses or serialized snapshots indiscriminately.
 
-Expanded parsing is covered by synthetic fixtures representing populated newer
-responses and sparse older variants; this does not establish every firmware's
-field meanings or a new live hardware-validation pass.
+System-status parsing is tested with both populated and sparse firmware
+fixtures; exact field meanings can still vary across firmware versions.
 
 ### Maintenance status
 
@@ -201,8 +200,8 @@ Configuration/status may contain account information or credentials, and
 statistics can reveal DNS usage. Do not log raw results. No counters are reset,
 no aggregation period or unit is inferred, and no OAuth flow, account binding,
 provider selection or dashboard session is initiated by these helpers.
-Dashboard URLs, server selection and provider-device operations remain outside
-this batch pending verification of their external effects.
+Dashboard URLs, server selection, and provider-device operations are not yet
+wrapped because their external side effects remain unverified.
 
 ### VPN profiles and online interfaces
 
@@ -236,8 +235,8 @@ Profile results must be objects; null is not converted to empty configuration.
 Wrong shapes raise `CudyAPIError`; unsupported methods remain explicit errors.
 
 These helpers do not export profiles, generate keys, connect/disconnect tunnels
-or run `net.online_check`. Public-IP lookup and active-check/export behavior
-remain outside this passive-read batch pending further verification.
+or run `net.online_check`. Public-IP lookup and active check/export RPCs are not yet wrapped pending
+verification of their side effects.
 
 ### IPTV, EasyMesh, multi-SSID and parental controls
 

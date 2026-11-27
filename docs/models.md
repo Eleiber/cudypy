@@ -127,14 +127,12 @@ The raw page wrapper, including unrecognized metadata, remains available via `.r
 Record `.raw` exports a fresh deep copy in the original wire structure. It can
 contain passwords, keys and device inventories. Record reprs redact all
 payload values, including nested values, but explicit field access, iteration
-and raw serialization are not privacy filters. Existing models keep their
-documented serialization behavior. Do not feed a read model's raw data into a
+and raw serialization are not privacy filters. Do not feed a read model's raw data into a
 setter: read and write schemas are not interchangeable.
 
 Unsupported/authentication errors propagate unchanged. No extra login, fallback,
-scan, retry, provider call or mutation is introduced by model conversion. Existing
-provider reads can still contact external services and retain their no-replay
-rules. Closing the router prevents further reads.
+scan, retry, provider call or mutation is introduced by model conversion. Provider reads may contact external services and are never automatically
+replayed. Closing the router prevents further reads.
 Do not share the owning client across concurrent threads.
 
 ## Accessing original response data

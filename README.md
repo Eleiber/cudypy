@@ -103,9 +103,10 @@ asyncio.run(main())
 Without an explicit salt, the client discovers the router's salt over mDNS.
 Use a literal router IP for mDNS matching.
 
-`authenticate()` retains the prototype's boolean result for password login
-failures. API reads authenticate on demand and raise `CudyAuthError` when
-login fails. Forced login without a password raises `CudyAuthError`.
+`authenticate()` returns a boolean for password login failures (pass
+`raise_errors=True` to raise the underlying exception). API reads authenticate
+on demand and raise `CudyAuthError` when login fails. Forced login without a
+password raises `CudyAuthError`.
 Only source-confirmed reads retry once after an authentication rejection when
 a password is available. Transport errors and arbitrary RPC methods are never
 replayed.
@@ -174,14 +175,14 @@ network. `get_devices()` follows inclusive ranges if the first response reports
 more clients than it returns. Counts changing during pagination or duplicate
 clients raise an error so the caller can retry a fresh read.
 
-`is_online` currently uses the prototype's `inactive < 30` heuristic. Missing
-or invalid inactivity stays `None` (unknown); this is not definitive evidence
-of reachability. `online` is interpreted as elapsed seconds for
-`connected_since`. Firmware-reported `upspeed`/`downspeed` values are retained;
-formatting uses bytes/s with explicit binary prefixes (KiB/s, MiB/s), matching
-the APK's interpretation of the raw values.
-`inbytes`/`outbytes` retain the prototype's receive/send mapping, whose viewpoint
-also needs hardware verification.
+`is_online` uses an `inactive < 30` heuristic. Missing or invalid inactivity
+stays `None` (unknown); this is not definitive evidence of reachability.
+`online` is interpreted as elapsed seconds for `connected_since`.
+Firmware-reported `upspeed`/`downspeed` values are retained; formatting uses
+bytes/s with explicit binary prefixes (KiB/s, MiB/s), matching the app's
+interpretation of the raw values. `inbytes`/`outbytes` map to
+`bytes_received`/`bytes_sent`, whose accounting viewpoint still needs hardware
+verification.
 
 ## Errors and transport
 
@@ -213,8 +214,8 @@ python -m pip install -e ".[dev]"
 python -m pytest
 ```
 
-The suite blocks unmocked HTTP access. Live compatibility checks are separate
-and require explicit per-router credentials. No factory resets, firmware
-upgrades, configuration writes, scans, WPS, or reboots are part of verification.
+The test suite runs offline and blocks unmocked HTTP access. Optional read-only
+compatibility checks against live hardware are separate and require explicit
+per-router credentials.
 
 Licensed under [MIT](LICENSE). Not affiliated with Cudy.

@@ -1,8 +1,8 @@
 """Unit tests for the CudyRouter class."""
 
 import pytest
-from unittest.mock import Mock, patch, MagicMock
-from cudypy import CudyRouter, CudyAuthError, CudyAPIError, CudyDiscoveryError, Device
+from unittest.mock import Mock, patch
+from cudypy import CudyRouter, CudyAuthError, CudyAPIError, Device
 
 
 class TestRouterInitialization:

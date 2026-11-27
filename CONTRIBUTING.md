@@ -1,55 +1,51 @@
 # Contributing
 
-Install development dependencies and run the offline regression suite:
+Install development dependencies and run the offline test suite:
 
 ```sh
 python -m pip install -e ".[dev]"
 python -m pytest
 ```
 
-Tests belong in `tests/`, manual verification tools in `tools/`, and usage
-examples in `examples/`. Use synthetic fixtures so regression tests are
-reproducible. The test suite blocks unmocked HTTP requests.
+Tests live in `tests/`, manual verification scripts in `tools/`, and usage
+examples in `examples/`. The test suite runs offline with synthetic fixtures
+and blocks unmocked HTTP requests.
 
 ## Manual read-only verification
 
-From the project directory, with a token file outside the repository:
+From the project directory, with a token file stored outside the repository:
 
 ```sh
 python -m tools.verify_read_only --url "$CUDY_ROUTER_URL" --token-file "$CUDY_TOKEN_FILE"
 ```
 
-The tool performs named status reads and reports structural types. Optional
-`--include-config`, `--client-mac` and `--mesh-node` add selected reads.
-Use `--cellular-interface` with a known interface for cellular status/statistics;
-cellular data-plan settings also require `--include-config`. No interface is guessed.
-The tool never sends mutations, scans or password-login requests. Optional
-unsupported reads are reported separately; successful exit requires the core
-system and device reads, not success for every optional method.
+The script performs named status reads and reports response shapes. Optional
+`--include-config`, `--client-mac`, and `--mesh-node` flags add selected reads.
+Pass `--cellular-interface` with a known interface name for cellular
+status/statistics (data-plan settings also require `--include-config`). The
+script is strictly read-only and reports optional unsupported RPCs separately;
+it exits 0 when the core system and device reads succeed.
 
-## API changes
+## API and documentation updates
 
-Update the [API reference](docs/api-reference.md) when changing a public method.
-Put RPC parameters and response shapes in the relevant operation guide, and
-router-specific observations in [compatibility](docs/compatibility.md). Keep
-the [read coverage checklist](docs/read-coverage.md) as an implementation tracker.
+Update the [API reference](docs/api-reference.md) when changing public methods,
+document RPC contracts in the relevant guide, and record router-specific
+findings in [compatibility](docs/compatibility.md) and
+[read coverage](docs/read-coverage.md).
 
-## Release checks
+## Packaging checks
 
-Build with `python -m build` and inspect both archives before release. Regression
-tests and manual tools are included in the source distribution, not the library
-wheel. Only intended project files should enter either archive.
-
-Review the staged diff before committing.
+Build the sdist and wheel with `python -m build` and verify them with
+`python tools/check_package.py dist`. Tests and tools are included in the source
+distribution, while the wheel contains only the `cudypy` package.
 
 ## Continuous integration
 
 GitHub Actions runs the library suite on Python 3.10–3.14 on Linux and Python
-3.13 on Windows. A packaging job builds both distributions and checks fresh
-sync/async installations outside the source checkout. Coverage reports and
-distribution archives are attached to the workflow run.
+3.13 on Windows, along with `ruff` and `mypy`. A packaging job builds both
+distributions and tests fresh sync/async installations outside the source tree.
 
-The dashboard job installs its backend dependencies explicitly, tests SQLite
-history and collection behavior, checks Python formatting/lint, builds the
-TypeScript frontend and runs desktop/mobile Playwright checks with demo data.
-See [dashboard development](dashboard/README.md#development) for local commands.
+The dashboard job installs its backend dependencies, tests SQLite history and
+collection behavior, checks Python formatting/lint, builds the TypeScript
+frontend, and runs Playwright tests in demo mode. See
+[dashboard development](dashboard/README.md#development) for local commands.

@@ -47,7 +47,7 @@ to the field-semantic limits below.
 
 Cells describe the observed RPC response, before conversion into Python models.
 A ✓ confirms handling of that response, not every field or populated variant.
-The table includes additional selected-client checks beyond the 38-helper pass.
+The table below also includes per-client read checks.
 
 | Read / request form | WR3000H V1.0 | WR3000 V2.0 |
 | --- | --- | --- |
@@ -104,7 +104,7 @@ to obtain different responses.
 | Offline regression suite on Python 3.12 and 3.13 | ✓ Synthetic fixtures; unmocked HTTP blocked |
 | Password login, discovery and system-info read on Python 3.13 | ✓ Both models over HTTP, default transport |
 | Full regression suite on Python versions other than 3.12 and 3.13 | — |
-| Response model conversion | ✓ Offline tests; not a separate hardware-validation pass |
+| Response model conversion | ✓ Covered by offline unit tests |
 
 Error-handling validation on WR3000H V1.0: one incorrect-password attempt returned
 RPC `-32003` over HTTP 200. The library returned `False`, cleared its local token
@@ -113,8 +113,7 @@ tested; this check has not been repeated on WR3000 V2.0.
 
 Firmware fields can be absent or vary, including Ethernet `auto`/`autoneg`,
 model names and WDS fields. Empty responses do not establish all populated
-schemas. Successful reads do not prove related writes work. Credentials and
-raw hardware responses are not distributed as fixtures.
+schemas, and successful reads do not prove related writes work.
 
 See [response models](models.md), [read contracts](feature-reads.md) and
 [web-interface coverage](web-interface.md) for field semantics and scope.

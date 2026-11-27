@@ -43,6 +43,9 @@ class FirmwareRecord(Mapping[str, Any]):
     def __setattr__(self, name: str, value: Any) -> None:
         raise AttributeError("Response records are read-only snapshots")
 
+    def __delattr__(self, name: str) -> None:
+        raise AttributeError("Response records are read-only snapshots")
+
     @property
     def raw(self) -> Dict[str, Any]:
         """Return a detached original response; may contain credentials."""

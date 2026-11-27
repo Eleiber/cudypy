@@ -121,7 +121,11 @@ class SystemStatus:
         if load is not None:
             if not isinstance(load, list) or any(value is None for value in load):
                 raise ValueError("System load must be an array of nonnegative integers")
-            load = tuple(_integer(value) for value in load)
+            parsed_load: Tuple[int, ...] = tuple(
+                item for value in load if (item := _integer(value)) is not None
+            )
+        else:
+            parsed_load_opt = None
         return cls(
             _text(data.get("model")),
             _text(data.get("firmware")),
@@ -130,7 +134,7 @@ class SystemStatus:
             deepcopy(data),
             **resources,
             cpu_usage=_nonnegative_number(data.get("cpu_usage")),
-            load=load,
+            load=parsed_load if load is not None else parsed_load_opt,
             processor=_text(data.get("processor")),
             revision=_text(data.get("revision")),
             rom=_text(data.get("rom")),
@@ -171,7 +175,7 @@ class InterfaceStatus:
             _integer(data.get("uptime")),
             _integer(data.get("rx_bytes")),
             _integer(data.get("tx_bytes")),
-            dict(data),
+            deepcopy(data),
         )
 
 
@@ -205,7 +209,7 @@ class EthernetPort:
             auto_negotiation=_boolean(data.get("autoneg", data.get("auto"))),
             tx_bytes=_integer(data.get("txbyte")),
             rx_bytes=_integer(data.get("rxbyte")),
-            raw=dict(data),
+            raw=deepcopy(data),
         )
 
 
@@ -231,7 +235,7 @@ class WirelessInterface:
             raise ValueError("Wireless section must be nonempty text")
         if not isinstance(data, dict):
             raise ValueError("Wireless interface must be an object")
-        values = {}
+        values: Dict[str, Optional[str]] = {}
         for key in ("ssid", "encryption", "device", "mode"):
             value = data.get(key)
             if value is not None and not isinstance(value, str):
@@ -241,7 +245,7 @@ class WirelessInterface:
             section=section,
             disabled=_boolean(data.get("disabled")),
             hidden=_boolean(data.get("hidden")),
-            raw=dict(data),
+            raw=deepcopy(data),
             **values,
         )
 
@@ -261,13 +265,13 @@ class LanConfig:
     def from_api_response(cls, data: Dict[str, Any]) -> "LanConfig":
         if not isinstance(data, dict):
             raise ValueError("LAN configuration must be an object")
-        values = []
+        values: list[Optional[str]] = []
         for key in ("proto", "ipaddr", "netmask", "gateway", "ifname"):
             value = data.get(key)
             if value is not None and not isinstance(value, str):
                 raise ValueError("LAN configuration fields must be strings")
             values.append(value)
-        return cls(values[0], values[1], values[2], values[3], values[4], raw=dict(data))
+        return cls(values[0], values[1], values[2], values[3], values[4], raw=deepcopy(data))
 
 
 @dataclass
@@ -283,7 +287,7 @@ class RateLimit:
         if not isinstance(data, dict):
             raise ValueError("Rate limit must be an object")
 
-        def rate(value):
+        def rate(value: Any) -> Optional[Decimal]:
             if value is None:
                 return None
             if isinstance(value, bool) or not isinstance(value, (str, int, float, Decimal)):
@@ -296,4 +300,4 @@ class RateLimit:
                 raise ValueError("Invalid rate limit")
             return result
 
-        return cls(rate(data.get("ddrate")), rate(data.get("uurate")), dict(data))
+        return cls(rate(data.get("ddrate")), rate(data.get("uurate")), deepcopy(data))

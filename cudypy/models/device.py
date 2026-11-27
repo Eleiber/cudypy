@@ -1,9 +1,12 @@
 """Device model for representing connected devices on the router."""
 
+from copy import deepcopy
 from dataclasses import dataclass, field
-from typing import Optional, Any, Dict
 from datetime import datetime, timedelta
 import logging
+from typing import Any, Dict, Optional
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -45,26 +48,25 @@ class Device:
 
         Raises:
             TypeError: If data is not a dictionary
-            ValueError: If required fields (mac, ip) are missing
+            ValueError: If parsing fails unexpectedly
         """
         if not isinstance(data, dict):
             raise TypeError(
                 f"Device data must be a dictionary, got {type(data).__name__}. "
-                f"This indicates an unexpected API response format."
+                "This indicates an unexpected API response format."
             )
 
-        # Handle dict response
         try:
-            # Extract numeric values safely
+            # Extract numeric values safely, rejecting booleans and floats.
             def safe_int(value: Any) -> Optional[int]:
+                if isinstance(value, bool) or not isinstance(value, (int, str)):
+                    return None
                 try:
-                    return int(value) if value is not None else None
+                    return int(value)
                 except (ValueError, TypeError, OverflowError):
                     return None
 
             def nonnegative_int(value: Any) -> Optional[int]:
-                if isinstance(value, bool) or not isinstance(value, (int, str)):
-                    return None
                 result = safe_int(value)
                 return result if result is not None and result >= 0 else None
 
@@ -89,16 +91,11 @@ class Device:
             interface = str(data.get("interface") or "").lower()
             iface = str(data.get("iface") or "").lower()
 
-            # WiFi interfaces can be:
-            # - interface: "rax0" with iface: "wlan10"
-            # - interface: "ra0" with iface: "wlan00"
-            # Ethernet interfaces are:
-            # - interface: "eth0" with iface: "eth"
-
-            # Check both interface and iface fields for WiFi indicators
-            is_wifi = interface.startswith(("ra", "wlan", "wl", "ath")) or iface.startswith("wlan")
-
-            # Check both interface and iface fields for Ethernet indicators
+            # WiFi interfaces include standard bands (rax0/wlan10, ra0/wlan00) and
+            # Wi-Fi 7 MLO (mld0). Ethernet interfaces use eth* / eth.
+            is_wifi = interface.startswith(("ra", "wlan", "wl", "ath", "mld")) or iface.startswith(
+                ("wlan", "mld")
+            )
             is_ethernet = interface.startswith("eth") or iface == "eth"
 
             connection_type = "wifi" if is_wifi else "ethernet" if is_ethernet else None
@@ -125,12 +122,16 @@ class Device:
             ip_address = str(data.get("ipaddr") or data.get("ip") or "") or "unknown"
 
             if mac_address == "unknown" and ip_address == "unknown":
-                logging.warning("Device missing both MAC and IP address")
+                logger.warning("Device missing both MAC and IP address")
+
+            # Firmware may serialize an absent hostname as the literal string "false".
+            raw_hostname = data.get("hostname")
+            hostname = str(raw_hostname) if raw_hostname and raw_hostname != "false" else None
 
             return cls(
                 mac_address=mac_address,
                 ip_address=ip_address,
-                hostname=str(data.get("hostname", "")) if data.get("hostname") else None,
+                hostname=hostname,
                 device_name=str(data.get("name", "")) if data.get("name") else None,
                 connection_type=connection_type,
                 connected_since=connected_since,
@@ -148,16 +149,13 @@ class Device:
                 reported_online_seconds=online_seconds,
                 reported_upbytes=nonnegative_int(data.get("upbytes")),
                 reported_downbytes=nonnegative_int(data.get("downbytes")),
-                raw=dict(data),
+                raw=deepcopy(data),
             )
         except (TypeError, ValueError):
             raise
-        except Exception as e:
-            # Log the error but try to create a minimal device
-            logging.error(f"Error parsing device data: {e}", exc_info=True)
-            mac = str(data.get("mac", "unknown")).lower()
-            ip = str(data.get("ip", "unknown"))
-            raise ValueError(f"Failed to parse device data for MAC={mac}, IP={ip}: {e}") from e
+        except Exception as exc:
+            logger.debug("Error parsing device data: %s", exc)
+            raise ValueError(f"Failed to parse device data: {exc}") from exc
 
     def __str__(self) -> str:
         """Return a human-readable string representation."""
@@ -234,10 +232,11 @@ class Device:
     @staticmethod
     def _format_rate(value: int) -> str:
         rate = float(value)
-        for unit in ("B/s", "KiB/s", "MiB/s", "GiB/s"):
-            if abs(rate) < 1024 or unit == "GiB/s":
+        for unit in ("B/s", "KiB/s", "MiB/s"):
+            if abs(rate) < 1024:
                 return f"{rate:.1f} {unit}"
             rate /= 1024
+        return f"{rate:.1f} GiB/s"
 
     def _format_bytes(self, bytes_value: Optional[float]) -> Optional[str]:
         """Format bytes into human-readable string.
